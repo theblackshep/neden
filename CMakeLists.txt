@@ -36,11 +36,5 @@ set_tests_properties(neden_tests PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscree
 include(GNUInstallDirs)
 install(TARGETS neden RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 install(FILES share/neden.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-# Omarchy links the icon it draws in the theme's colors into the user's
-# scalable/apps, and leaves a file it finds there alone. The app's own icon
-# goes beside it, so it shows whenever Omarchy draws none.
-install(FILES share/neden.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/512x512/apps)
-install(FILES share/omarchy/neden.svg.tpl DESTINATION ${CMAKE_INSTALL_DATADIR}/neden)
-install(PROGRAMS share/omarchy/neden-icon DESTINATION ${CMAKE_INSTALL_DATADIR}/neden)
+install(FILES share/neden.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/neden)
-install(SCRIPT share/omarchy/setup.cmake)

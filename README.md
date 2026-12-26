@@ -52,20 +52,10 @@ cmake --install build --prefix ~/.local
 
 `NEDEN_ROOT=/mnt neden` looks at another system mounted under `/mnt`.
 
-### An icon in the theme's colors
-
-With Omarchy's Papercraft icons, Neden's icon follows the themes that come with Omarchy. Under any
-other theme it keeps its own yellow one. The install above sets this up by adding two files:
-
-- `~/.config/omarchy/hooks/theme-set.d/neden-icon`
-- `~/.config/omarchy/icons/papercraft/neden.svg.tpl`
-
-### Removing it
+To remove it again:
 
 ```bash
 xargs rm < build/install_manifest.txt
-rm -f ~/.config/omarchy/hooks/theme-set.d/neden-icon ~/.config/omarchy/icons/papercraft/neden.svg.tpl
-omarchy-theme-set-icons
 ```
 
 ## License
