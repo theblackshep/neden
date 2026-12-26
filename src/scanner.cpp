@@ -201,6 +201,8 @@ public:
             m_skipped = skippedMounts();
         for (const char *path : {"proc", "sys", "dev", "run"})
             m_skipped << path;
+        // Pacman holds its lock while it downloads.
+        m_pacmanBusy = QFile::exists(scan.root + "/var/lib/pacman/db.lck");
         for (const Rule &rule : rules)
             if (!rule.who || scan.db.byName.contains(rule.who))
                 m_rules.insert(rule.path, {rule.why, rule.who ? person(rule.who) : -1});
@@ -331,6 +333,8 @@ private:
                          const Reason &inherited) {
         if (name == ".snapshots")
             return {Why::Snapshots, -1};
+        if (path.startsWith("var/cache/pacman/pkg/download-") && path.count('/') == 4 && !m_pacmanBusy)
+            return {Why::Unfinished, -1};
         for (const char *suffix : {".pacsave", ".pacorig", ".pacnew"}) {
             if (!name.endsWith(suffix))
                 continue;
@@ -453,6 +457,7 @@ private:
     const std::atomic_bool &m_cancelled;
     const std::function<void(int)> &m_progress;
     QSet<QByteArray> m_skipped;
+    bool m_pacmanBusy = false;
     QHash<QByteArray, Reason> m_rules;
     QHash<QString, int> m_people;
     QHash<QString, QString> m_ownPrograms;

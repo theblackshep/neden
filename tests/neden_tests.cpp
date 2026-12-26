@@ -187,13 +187,14 @@ void fakeSystem(const QString &root) {
     package(root, "base", true, "");
     package(root, "old-a", false, "%DEPENDS%\nold-b\n");
     package(root, "old-b", false, "%DEPENDS%\nold-a\n");
-    package(root, "filesystem", false, "", "etc/\nhome/\nusr/\nusr/share/\nvar/\nvar/log/\n");
+    package(root, "filesystem", false, "", "etc/\nhome/\nusr/\nusr/share/\nvar/\nvar/cache/\nvar/log/\n");
     package(root, "wants-filesystem", true, "%DEPENDS%\nfilesystem\n");
     put(root + "/usr/share/omarchy/install/omarchy-base.packages", "# The desktop\nlisted\n");
     put(root + "/var/log/pacman.log", "[2026-05-01T10:00:00+0300] [ALPM] removed gone-bin (1-1)\n"
                                       "[2026-05-01T10:00:00+0300] [ALPM] removed app (1-1)\n");
     for (const char *path : {"/usr/bin/app", "/usr/lib/on.service", "/var/lib/app/state", "/etc/app.conf",
                              "/etc/app.conf.pacnew", "/etc/old.conf.pacsave", "/etc/mystery", "/var/log/app.log",
+                             "/var/cache/pacman/pkg/download-abc/part", "/var/cache/pacman/pkg/app.pkg.tar.zst",
                              "/home/me/.config/app/settings", "/home/me/.config/app-nightly/deep/file",
                              "/home/me/.cache/app/file", "/home/me/.config/gone/file", "/home/me/.config/nobody/file",
                              "/home/me/.handmade/file", "/home/me/.local/bin/handmade", "/home/me/Pictures/cat.png",
@@ -250,6 +251,8 @@ private slots:
         row("/etc/mystery", Why::Unknown);
         row("/etc/systemd/on.service", Why::Link, "app");
         row("/var/log/app.log", Why::Log);
+        row("/var/cache/pacman/pkg/app.pkg.tar.zst", Why::Downloads);
+        row("/var/cache/pacman/pkg/download-abc", Why::Unfinished);
         row("/home/me", Why::Standard);
         row("/home/me/.config/app", Why::Settings, "app");
         row("/home/me/.config/app-nightly/deep/file", Why::Settings, "app");
@@ -293,7 +296,11 @@ private slots:
             paths << scan->path(i);
         paths.sort();
         QCOMPARE(paths, QStringList({"/etc/mystery", "/etc/old.conf.pacsave", "/home/me/.config/gone",
-                                     "/home/me/.config/nobody"}));
+                                     "/home/me/.config/nobody", "/var/cache/pacman/pkg/download-abc"}));
+
+        // While pacman runs, the download may still be going on.
+        put(dir.path() + "/var/lib/pacman/db.lck");
+        QCOMPARE(scanSystem(dir.path(), cancelled, [](int) {})->leftovers().size(), 4);
     }
 
     void aCancelledScanGivesNothing() {
@@ -620,7 +627,7 @@ private slots:
 
         QTest::keyClick(window, '2');
         QCOMPARE(backend.mode(), int(Backend::Leftovers));
-        QCOMPARE(backend.rows()->count(), 4);
+        QCOMPARE(backend.rows()->count(), 5);
         auto *tab = item(window->contentItem(), "tab2");
         QVERIFY(tab);
         QTest::mouseClick(window, Qt::LeftButton, {}, tab->mapToScene({tab->width() / 2, tab->height() / 2}).toPoint());

@@ -231,7 +231,8 @@ void Backend::fill(int select) {
         }
         for (int i : shown) {
             const Node &node = m_scan->nodes[i];
-            rows << Rows::Row{wholePaths ? m_scan->path(i) : m_scan->name(i), label(node.reason), bytes(node.size),
+            rows << Rows::Row{wholePaths ? m_scan->path(i) : m_scan->name(i), label(node.reason),
+                              node.denied ? QString("—") : bytes(node.size),
                               node.folder, node.reason.leftover(), i};
         }
     }
@@ -380,6 +381,7 @@ QString Backend::label(const Reason &reason) const {
     case Why::Snapshots: return tr("Snapshots");
     case Why::PacNew: return tr("New settings to merge");
     case Why::PacSave: return tr("Old settings kept by pacman");
+    case Why::Unfinished: return tr("Unfinished download");
     case Why::Removed: return tr("Left by %1").arg(who);
     case Why::NoProgram: return tr("No such program");
     case Why::Unknown: return tr("Unexplained");
@@ -419,6 +421,7 @@ QString Backend::explanation(int index) const {
     case Why::Snapshots: return tr("Earlier states of the system, to go back to. They share their space with the current files, so they aren't counted.");
     case Why::PacNew: return tr("An update brought new default settings, and pacman kept yours. Compare the two, then delete this one.");
     case Why::PacSave: return tr("Pacman kept these settings when their package was removed or replaced.");
+    case Why::Unfinished: return tr("Pacman was downloading packages into this folder and was interrupted. Nothing uses it any more.");
     case Why::Removed: return tr("It belonged to %1, which was removed on %2. Pacman leaves such files behind.")
                            .arg(who, day(m_scan->db.removed.value(who)));
     case Why::NoProgram: return tr("Nothing installed is called %1. It may come from a program you removed or ran without installing.").arg(who);
@@ -443,7 +446,9 @@ void Backend::describeNode(int index) {
         fact(tr("About %1").arg(m_scan->db.packages[package].name), m_scan->db.packages[package].description);
         fact(tr("Brought in by"), m_scan->db.chain(package).join(" → "));
     }
-    fact(tr("Size"), bytes(node.size));
+    // The size of what can't be read isn't known, which isn't the same as none.
+    if (!node.denied)
+        fact(tr("Size"), bytes(node.size));
     if (node.folder)
         fact(tr("Holds"), node.denied ? tr("Only root can look inside") : tr("%Ln files", "", int(node.files)));
     if (info.exists())

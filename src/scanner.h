@@ -35,6 +35,7 @@ enum class Why : quint8 {
     PacNew,       // a package's newer settings, waiting to be merged
     // From here on, nothing installed explains the file.
     PacSave,      // settings pacman kept from a removed or replaced package
+    Unfinished,   // a download pacman never finished
     Removed,      // who was removed and left it
     NoProgram,    // named after who, which isn't installed
     Unknown,

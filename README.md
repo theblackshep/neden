@@ -9,7 +9,7 @@
   ones added on purpose beyond Omarchy's own. `A` lists every other package too, with what brought it
   in, and opening one lists the files it installed.
 - **Leftover files** lists what nothing installed explains: settings of removed packages, folders of
-  programs that aren't there, and system files no package owns.
+  programs that aren't there, downloads pacman never finished, and system files no package owns.
 - **All files** goes through the whole disk, largest first, with the reason for each file and folder.
 
 Neden only reads. It never deletes or changes anything, and needs no password: for a package that can
@@ -51,6 +51,16 @@ cmake --install build --prefix ~/.local
 ```
 
 `NEDEN_ROOT=/mnt neden` looks at another system mounted under `/mnt`.
+
+### An icon in the theme's colors
+
+With Omarchy's Papercraft icons, Neden's icon can follow the themes that come with Omarchy. Under any
+other theme it keeps its own yellow one. After installing, run once:
+
+```bash
+omarchy hook install theme-set ~/.local/share/neden/neden-icon
+~/.config/omarchy/hooks/theme-set.d/neden-icon "$(cat ~/.local/state/omarchy/current/theme.name)"
+```
 
 ## License
 

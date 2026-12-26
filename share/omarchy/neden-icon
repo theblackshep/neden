@@ -1,0 +1,27 @@
+#!/bin/bash
+# Omarchy theme-set hook: Neden's icon takes the colors of the themes that come
+# with Omarchy, and is Neden's own yellow one under any other theme.
+# $1 holds the theme slug.
+
+omarchy=${OMARCHY_PATH:-/usr/share/omarchy}
+drawn="$HOME/.config/omarchy/icons/papercraft/neden.svg.tpl"
+
+template=
+for data in "${XDG_DATA_HOME:-$HOME/.local/share}" /usr/share; do
+  if [[ -f $data/neden/neden.svg.tpl ]]; then
+    template=$data/neden/neden.svg.tpl
+    break
+  fi
+done
+
+# Omarchy draws the icons before it runs this, so they are drawn again only
+# when the template came or went. Without Neden there is no template to offer.
+if [[ -n $1 && -n $template && -d $omarchy/themes/$1 ]]; then
+  cmp -s "$template" "$drawn" && exit 0
+  mkdir -p "${drawn%/*}"
+  cp "$template" "$drawn"
+else
+  [[ -e $drawn ]] || exit 0
+  rm "$drawn"
+fi
+omarchy-theme-set-icons
