@@ -16,6 +16,10 @@
     "one": "%Ln package",
     "other": "%Ln packages"
   },
+  "%Ln packages found": {
+    "one": "%Ln package found",
+    "other": "%Ln packages found"
+  },
   "%Ln packages keep files in this folder.": {
     "one": "%Ln package keeps files in this folder.",
     "other": "%Ln packages keep files in this folder."
@@ -24,13 +28,19 @@
   "A program put it here for a short while. The system cleans this folder up by itself.": "A program put it here for a short while. The system cleans this folder up by itself.",
   "About %1": "About %1",
   "Added on purpose": "Added on purpose",
+  "All %Ln packages. Press A for possible leftovers only.": {
+    "one": "All %Ln package. Press A for possible leftovers only.",
+    "other": "All %Ln packages. Press A for possible leftovers only."
+  },
   "All files": "All files",
+  "All packages, or only possible leftovers": "All packages, or only possible leftovers",
   "An update brought new default settings, and pacman kept yours. Compare the two, then delete this one.": "An update brought new default settings, and pacman kept yours. Compare the two, then delete this one.",
   "App launcher": "App launcher",
-  "Back to the folder above": "Back to the folder above",
+  "Back": "Back",
   "Brought in by": "Brought in by",
   "Cache of %1": "Cache of %1",
   "Came with your account": "Came with your account",
+  "Commands": "Commands",
   "Copied": "Copied",
   "Copy": "Copy",
   "Copy the command that removes the package": "Copy the command that removes the package",
@@ -38,6 +48,7 @@
   "Earlier states of the system, to go back to. They share their space with the current files, so they aren't counted.": "Earlier states of the system, to go back to. They share their space with the current files, so they aren't counted.",
   "Every system has this folder. Open it to see what is inside.": "Every system has this folder. Open it to see what is inside.",
   "Fetched libraries": "Fetched libraries",
+  "Files of %1": "Files of %1",
   "Git history": "Git history",
   "Git keeps the project's whole history here. Deleting it loses every earlier version.": "Git keeps the project's whole history here. Deleting it loses every earlier version.",
   "Holds": "Holds",
@@ -60,6 +71,7 @@
   "Log": "Log",
   "Looking at every file…": "Looking at every file…",
   "Made by %1": "Made by %1",
+  "Main folders": "Main folders",
   "Move through the list": "Move through the list",
   "Needed": "Needed",
   "Needed by": "Needed by",
@@ -77,7 +89,7 @@
   "Only optional": "Only optional",
   "Only packages that are leftovers themselves need it.": "Only packages that are leftovers themselves need it.",
   "Only root can look inside": "Only root can look inside",
-  "Open the folder": "Open the folder",
+  "Open the folder, or list the package's files": "Open the folder, or list the package's files",
   "Optional for": "Optional for",
   "Other packages can't work without it.": "Other packages can't work without it.",
   "Package downloads": "Package downloads",
@@ -89,6 +101,10 @@
   "Pacman's records": "Pacman's records",
   "Part of Omarchy": "Part of Omarchy",
   "Points to": "Points to",
+  "Possible leftovers: %1 of %Ln packages. Press A for all.": {
+    "one": "Possible leftovers: %1 of %Ln package. Press A for all.",
+    "other": "Possible leftovers: %1 of %Ln packages. Press A for all."
+  },
   "Programs write down here what they did and what went wrong.": "Programs write down here what they did and what went wrong.",
   "Project %1": "Project %1",
   "Quit": "Quit",
@@ -100,11 +116,16 @@
   "Search": "Search",
   "Search all files": "Search all files",
   "Search all packages": "Search all packages",
+  "Search its files": "Search its files",
   "Search leftovers": "Search leftovers",
   "Set up ahead by %1": "Set up ahead by %1",
   "Settings of %1": "Settings of %1",
   "Shared folder": "Shared folder",
   "Show in the file manager": "Show in the file manager",
+  "Show its %Ln files": {
+    "one": "Show its %Ln file",
+    "other": "Show its %Ln files"
+  },
   "Show or hide the shortcuts": "Show or hide the shortcuts",
   "Size": "Size",
   "Snapshots": "Snapshots",
@@ -115,6 +136,7 @@
   "The computer needs it to start.": "The computer needs it to start.",
   "The package %1 installed it.": "The package %1 installed it.",
   "This folder is empty, or only root can look inside": "This folder is empty, or only root can look inside",
+  "This package has no files that can be read": "This package has no files that can be read",
   "To remove it, run this in a terminal": "To remove it, run this in a terminal",
   "Unexplained": "Unexplained",
   "Version": "Version",

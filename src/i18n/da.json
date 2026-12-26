@@ -16,6 +16,10 @@
     "one": "%Ln pakke",
     "other": "%Ln pakker"
   },
+  "%Ln packages found": {
+    "one": "%Ln pakke fundet",
+    "other": "%Ln pakker fundet"
+  },
   "%Ln packages keep files in this folder.": {
     "one": "%Ln pakke har filer i denne mappe.",
     "other": "%Ln pakker har filer i denne mappe."
@@ -24,13 +28,19 @@
   "A program put it here for a short while. The system cleans this folder up by itself.": "Et program lagde det her for en kort stund. Systemet rydder selv op i denne mappe.",
   "About %1": "Om %1",
   "Added on purpose": "Tilføjet med vilje",
+  "All %Ln packages. Press A for possible leftovers only.": {
+    "one": "Alle %Ln pakke. Tryk A for kun mulige efterladte.",
+    "other": "Alle %Ln pakker. Tryk A for kun mulige efterladte."
+  },
   "All files": "Alle filer",
+  "All packages, or only possible leftovers": "Alle pakker, eller kun mulige efterladte",
   "An update brought new default settings, and pacman kept yours. Compare the two, then delete this one.": "En opdatering kom med nye standardindstillinger, og pacman beholdt dine. Sammenlign de to, og slet så denne.",
   "App launcher": "Programstarter",
-  "Back to the folder above": "Tilbage til mappen ovenover",
+  "Back": "Tilbage",
   "Brought in by": "Kom med via",
   "Cache of %1": "Cache for %1",
   "Came with your account": "Fulgte med din konto",
+  "Commands": "Kommandoer",
   "Copied": "Kopieret",
   "Copy": "Kopiér",
   "Copy the command that removes the package": "Kopiér kommandoen, der fjerner pakken",
@@ -38,6 +48,7 @@
   "Earlier states of the system, to go back to. They share their space with the current files, so they aren't counted.": "Tidligere tilstande af systemet, som du kan gå tilbage til. De deler plads med de nuværende filer og tælles derfor ikke med.",
   "Every system has this folder. Open it to see what is inside.": "Alle systemer har denne mappe. Åbn den for at se indholdet.",
   "Fetched libraries": "Hentede biblioteker",
+  "Files of %1": "Filer fra %1",
   "Git history": "Git-historik",
   "Git keeps the project's whole history here. Deleting it loses every earlier version.": "Git gemmer hele projektets historik her. Sletter du den, mister du alle tidligere versioner.",
   "Holds": "Indeholder",
@@ -60,6 +71,7 @@
   "Log": "Log",
   "Looking at every file…": "Ser på alle filer…",
   "Made by %1": "Lavet af %1",
+  "Main folders": "Vigtigste mapper",
   "Move through the list": "Gå gennem listen",
   "Needed": "Nødvendig",
   "Needed by": "Bruges af",
@@ -77,7 +89,7 @@
   "Only optional": "Kun valgfri",
   "Only packages that are leftovers themselves need it.": "Kun pakker, der selv er efterladte, har brug for den.",
   "Only root can look inside": "Kun root kan se indholdet",
-  "Open the folder": "Åbn mappen",
+  "Open the folder, or list the package's files": "Åbn mappen, eller vis pakkens filer",
   "Optional for": "Valgfri for",
   "Other packages can't work without it.": "Andre pakker kan ikke fungere uden den.",
   "Package downloads": "Hentede pakker",
@@ -89,6 +101,10 @@
   "Pacman's records": "Pacmans register",
   "Part of Omarchy": "En del af Omarchy",
   "Points to": "Peger på",
+  "Possible leftovers: %1 of %Ln packages. Press A for all.": {
+    "one": "Mulige efterladte: %1 af %Ln pakke. Tryk A for alle.",
+    "other": "Mulige efterladte: %1 af %Ln pakker. Tryk A for alle."
+  },
   "Programs write down here what they did and what went wrong.": "Her skriver programmer, hvad de gjorde, og hvad der gik galt.",
   "Project %1": "Projektet %1",
   "Quit": "Afslut",
@@ -100,11 +116,16 @@
   "Search": "Søg",
   "Search all files": "Søg i alle filer",
   "Search all packages": "Søg i alle pakker",
+  "Search its files": "Søg i dens filer",
   "Search leftovers": "Søg i efterladte filer",
   "Set up ahead by %1": "Forberedt af %1",
   "Settings of %1": "Indstillinger for %1",
   "Shared folder": "Delt mappe",
   "Show in the file manager": "Vis i filhåndteringen",
+  "Show its %Ln files": {
+    "one": "Vis dens %Ln fil",
+    "other": "Vis dens %Ln filer"
+  },
   "Show or hide the shortcuts": "Vis eller skjul genvejene",
   "Size": "Størrelse",
   "Snapshots": "Snapshots",
@@ -115,6 +136,7 @@
   "The computer needs it to start.": "Computeren skal bruge det for at starte.",
   "The package %1 installed it.": "Pakken %1 installerede det.",
   "This folder is empty, or only root can look inside": "Mappen er tom, eller kun root kan se indholdet",
+  "This package has no files that can be read": "Pakken har ingen filer, der kan læses",
   "To remove it, run this in a terminal": "Kør dette i en terminal for at fjerne den",
   "Unexplained": "Uforklaret",
   "Version": "Version",

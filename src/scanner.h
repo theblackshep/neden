@@ -71,6 +71,8 @@ struct Scan {
     QString path(int node) const;
     QString who(const Reason &reason) const { return people.value(reason.who); }
     QVector<int> children(int node) const;
+    // The files a package installed, largest first.
+    QVector<int> installedBy(int package) const;
     // The topmost files and folders nothing installed explains.
     QVector<int> leftovers() const;
 };

@@ -22,6 +22,23 @@ QString day(const QDateTime &when) {
     return QLocale().toString(when.date(), QLocale::LongFormat);
 }
 
+// The folders that hold a package's files, those with the most in them first.
+// /usr/share/app and /usr/lib/app say more than /usr/share and /usr/lib do.
+QString places(const Scan &scan, const QVector<int> &files) {
+    QHash<QString, qint64> sizes;
+    for (int file : files) {
+        QStringList parts = scan.path(file).split('/', Qt::SkipEmptyParts);
+        parts.removeLast();
+        const bool deep = parts.value(0) == "usr" && (parts.value(1) == "share" || parts.value(1) == "lib");
+        sizes['/' + parts.mid(0, deep ? 3 : 2).join('/')] += scan.nodes[file].size;
+    }
+    QStringList folders = sizes.keys();
+    std::sort(folders.begin(), folders.end(), [&](const QString &a, const QString &b) {
+        return sizes[a] != sizes[b] ? sizes[a] > sizes[b] : a < b;
+    });
+    return folders.mid(0, 6).join('\n');
+}
+
 } // namespace
 
 Backend::~Backend() {
@@ -57,10 +74,13 @@ void Backend::rescan() {
             // The new scan numbers its files afresh, so find the open folder
             // and the selected row again by name.
             const QString open = folder();
+            const bool packages = listsPackages();
+            const QString listed = package();
             const QString selected = m_detail.value("id").toString();
             m_scan = scan;
             m_folder = qMax(0, nodeAt(open));
-            fill(m_mode == Packages ? m_scan->db.byName.value(selected, -1) : nodeAt(selected));
+            m_package = listed.isEmpty() ? -1 : m_scan->db.byName.value(listed, -1);
+            fill(packages ? m_scan->db.byName.value(selected, -1) : nodeAt(selected));
             emit scanningChanged();
         }, Qt::QueuedConnection);
     });
@@ -88,9 +108,10 @@ QString Backend::folder() const {
 }
 
 void Backend::setMode(int mode) {
-    if (mode == m_mode)
+    if (mode == m_mode && m_package < 0)
         return;
     m_mode = mode;
+    m_package = -1;
     m_query.clear();
     fill();
 }
@@ -112,15 +133,41 @@ void Backend::setCurrent(int current) {
 
 void Backend::enter() {
     const Rows::Row *row = m_rows.at(m_current);
-    if (!row || m_mode == Packages || !row->folder)
+    if (!row)
         return;
+    if (listsPackages()) {
+        m_package = row->id;
+        m_packageQuery = m_query;
+        m_query.clear();
+        fill();
+        return;
+    }
+    if (!row->folder)
+        return;
+    m_package = -1;
     m_folder = row->id;
     m_mode = Files;
     m_query.clear();
     fill();
 }
 
+void Backend::toggleAll() {
+    if (!listsPackages())
+        return;
+    const Rows::Row *row = m_rows.at(m_current);
+    m_all = !m_all;
+    m_query.clear();
+    fill(row ? row->id : -1);
+}
+
 void Backend::up() {
+    if (ready() && m_package >= 0) {
+        const int from = m_package;
+        m_package = -1;
+        m_query = m_packageQuery;
+        fill(from);
+        return;
+    }
     if (!ready() || m_mode != Files || m_folder == 0)
         return;
     const int from = m_folder;
@@ -139,7 +186,7 @@ bool Backend::copyCommand() {
 
 void Backend::showInFileManager() {
     const Rows::Row *row = m_rows.at(m_current);
-    if (!row || m_mode == Packages)
+    if (!row || listsPackages())
         return;
     const QString path = (m_scan->root + m_scan->path(row->id));
     QDesktopServices::openUrl(QUrl::fromLocalFile(row->folder ? path : QFileInfo(path).path()));
@@ -152,11 +199,11 @@ void Backend::retranslate() {
 
 void Backend::fill(int select) {
     QVector<Rows::Row> rows;
-    if (ready() && m_mode == Packages) {
+    if (ready() && listsPackages()) {
         const auto &packages = m_scan->db.packages;
         QVector<int> shown;
         for (int i = 0; i < packages.size(); ++i)
-            if (m_query.isEmpty() ? packages[i].group <= Group::Chosen
+            if (m_query.isEmpty() ? m_all || packages[i].group <= Group::Chosen
                                   : packages[i].name.contains(m_query, Qt::CaseInsensitive))
                 shown << i;
         std::sort(shown.begin(), shown.end(), [&](int a, int b) {
@@ -167,10 +214,10 @@ void Backend::fill(int select) {
             rows << Rows::Row{packages[i].name, groupName(packages[i].group), bytes(packages[i].size), false,
                               packages[i].group == Group::Unneeded, i};
     } else if (ready()) {
-        const bool wholePaths = m_mode == Leftovers || !m_query.isEmpty();
+        const bool wholePaths = m_mode != Files || !m_query.isEmpty();
         QVector<int> shown;
-        if (m_mode == Leftovers) {
-            for (int i : m_scan->leftovers())
+        if (m_mode != Files) {
+            for (int i : m_package >= 0 ? m_scan->installedBy(m_package) : m_scan->leftovers())
                 if (m_query.isEmpty() || m_scan->path(i).contains(m_query, Qt::CaseInsensitive))
                     shown << i;
         } else if (m_query.isEmpty()) {
@@ -193,6 +240,25 @@ void Backend::fill(int select) {
     describe();
     emit changed();
     emit currentChanged();
+}
+
+QString Backend::package() const {
+    return m_scan && m_package >= 0 ? m_scan->db.packages[m_package].name : QString();
+}
+
+QString Backend::heading() const {
+    if (!ready() || m_mode == Leftovers)
+        return {};
+    if (m_package >= 0)
+        return tr("Files of %1").arg(package());
+    if (m_mode == Files)
+        return m_query.isEmpty() ? folder() : QString();
+    if (!m_query.isEmpty())
+        return tr("%Ln packages found", "", m_rows.count());
+    const int all = m_scan->db.packages.size();
+    return m_all ? tr("All %Ln packages. Press A for possible leftovers only.", "", all)
+                 : tr("Possible leftovers: %1 of %Ln packages. Press A for all.", "", all)
+                       .arg(QLocale().toString(m_rows.count()));
 }
 
 QString Backend::summary() const {
@@ -220,7 +286,7 @@ void Backend::describe() {
     const Rows::Row *row = m_rows.at(m_current);
     if (!row)
         return;
-    if (m_mode == Packages)
+    if (listsPackages())
         describePackage(row->id);
     else
         describeNode(row->id);
@@ -265,6 +331,14 @@ void Backend::describePackage(int index) {
         fact(tr("Brought in by"), chain.join(" → "));
     fact(tr("Needed by"), names(package.requiredBy));
     fact(tr("Optional for"), names(package.optionalFor));
+    const QVector<int> files = m_scan->installedBy(index);
+    QStringList commands;
+    for (int file : files)
+        if (const QString path = m_scan->path(file); path.startsWith("/usr/bin/"))
+            commands << path.mid(9);
+    commands.sort();
+    fact(tr("Main folders"), places(*m_scan, files));
+    fact(tr("Commands"), commands.join(", "));
     fact(tr("Version"), package.version);
     fact(tr("Size"), bytes(package.size));
     fact(tr("Installed on"), day(installed));
@@ -274,6 +348,7 @@ void Backend::describePackage(int index) {
                 {"leftover", package.group == Group::Unneeded},
                 {"why", why},
                 {"facts", facts},
+                {"files", int(files.size())},
                 {"command", db.removeCommand(index)}};
 }
 

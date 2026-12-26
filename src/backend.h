@@ -16,6 +16,10 @@ class Backend : public QObject {
     Q_PROPERTY(int mode READ mode WRITE setMode NOTIFY changed)
     Q_PROPERTY(QString query READ query WRITE setQuery NOTIFY changed)
     Q_PROPERTY(QString folder READ folder NOTIFY changed)
+    // The line above the list: which packages it shows, or where it is.
+    Q_PROPERTY(QString heading READ heading NOTIFY changed)
+    // The package whose files are listed, or empty.
+    Q_PROPERTY(QString package READ package NOTIFY changed)
     Q_PROPERTY(QString summary READ summary NOTIFY changed)
     Q_PROPERTY(int denied READ denied NOTIFY changed)
     Q_PROPERTY(QObject *rows READ rows CONSTANT)
@@ -37,6 +41,8 @@ public:
     QString query() const { return m_query; }
     void setQuery(const QString &query);
     QString folder() const;
+    QString heading() const;
+    QString package() const;
     QString summary() const;
     int denied() const { return m_scan ? m_scan->denied : 0; }
     Rows *rows() { return &m_rows; }
@@ -46,7 +52,10 @@ public:
 
     // Reads the packages and every file again, on a worker thread.
     Q_INVOKABLE void rescan();
-    // Goes into the selected folder, from the leftovers or a search too.
+    // Lists every package, or again only those that may be left behind.
+    Q_INVOKABLE void toggleAll();
+    // Lists the selected package's files, or goes into the selected folder,
+    // from the leftovers or a search too.
     Q_INVOKABLE void enter();
     Q_INVOKABLE void up();
     Q_INVOKABLE bool copyCommand();
@@ -60,6 +69,8 @@ signals:
     void currentChanged();
 
 private:
+    // Whether the rows are packages rather than files.
+    bool listsPackages() const { return m_mode == Packages && m_package < 0; }
     void fill(int select = -1);
     void describe();
     void describePackage(int package);
@@ -76,6 +87,9 @@ private:
     std::shared_ptr<const Scan> m_scan;
     int m_mode = Packages;
     QString m_query;
+    bool m_all = false;
+    int m_package = -1;
+    QString m_packageQuery; // the search to come back to from its files
     int m_folder = 0;
     Rows m_rows;
     int m_current = -1;

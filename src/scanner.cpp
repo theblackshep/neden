@@ -480,6 +480,16 @@ QVector<int> Scan::children(int node) const {
     return found;
 }
 
+QVector<int> Scan::installedBy(int package) const {
+    QVector<int> found;
+    const int who = people.indexOf(db.packages[package].name);
+    for (int i = 1; who >= 0 && i < int(nodes.size()); ++i)
+        if (nodes[i].reason.why == Why::Package && nodes[i].reason.who == who && !nodes[i].folder)
+            found << i;
+    std::sort(found.begin(), found.end(), [this](int a, int b) { return nodes[a].size > nodes[b].size; });
+    return found;
+}
+
 QVector<int> Scan::leftovers() const {
     QVector<int> found;
     for (int i = 1; i < int(nodes.size()); ++i)

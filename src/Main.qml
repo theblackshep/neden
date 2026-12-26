@@ -6,7 +6,7 @@ import QtQuick.Layouts
 ApplicationWindow {
     id: win
     width: 1080
-    height: 720
+    height: 800
     minimumWidth: 760
     minimumHeight: 460
     visible: true
@@ -48,6 +48,7 @@ ApplicationWindow {
     Shortcut { sequence: "Return"; enabled: win.browsing; onActivated: backend.enter() }
     Shortcut { sequence: "Backspace"; enabled: win.browsing; onActivated: backend.up() }
     Shortcut { sequence: "Escape"; enabled: win.browsing; onActivated: backend.query = "" }
+    Shortcut { sequence: "A"; enabled: win.browsing; onActivated: backend.toggleAll() }
     Shortcut { sequence: "C"; enabled: win.browsing; onActivated: win.copy() }
     Shortcut { sequence: "O"; enabled: win.browsing; onActivated: backend.showInFileManager() }
     Shortcut { sequence: "R"; enabled: win.browsing; onActivated: backend.rescan() }
@@ -134,7 +135,7 @@ ApplicationWindow {
                         visible: search.text === ""
                         elide: Text.ElideRight
                         color: win.quiet
-                        text: backend.mode === 0 ? qsTr("Search all packages") : backend.mode === 1 ? qsTr("Search leftovers") : qsTr("Search all files")
+                        text: backend.package !== "" ? qsTr("Search its files") : backend.mode === 0 ? qsTr("Search all packages") : backend.mode === 1 ? qsTr("Search leftovers") : qsTr("Search all files")
                     }
                     Connections {
                         target: backend
@@ -163,18 +164,18 @@ ApplicationWindow {
                     spacing: 0
 
                     Label {
-                        objectName: "folder"
+                        objectName: "heading"
                         Layout.fillWidth: true
                         horizontalAlignment: Text.AlignLeft
-                        visible: backend.mode === 2 && backend.query === "" && backend.ready
+                        visible: text !== ""
                         leftPadding: 20
                         rightPadding: 20
                         topPadding: 12
                         bottomPadding: 4
-                        text: backend.folder
+                        text: backend.heading
                         elide: Text.ElideMiddle
                         color: win.quiet
-                        TapHandler { onTapped: backend.up() }
+                        TapHandler { onTapped: backend.mode === 0 && backend.package === "" ? backend.toggleAll() : backend.up() }
                     }
 
                     Item {
@@ -254,6 +255,7 @@ ApplicationWindow {
                             text: backend.error !== "" ? backend.error
                                 : !backend.ready ? qsTr("Looking at every file…")
                                 : backend.query !== "" ? qsTr("Nothing found")
+                                : backend.package !== "" ? qsTr("This package has no files that can be read")
                                 : backend.mode === 2 ? qsTr("This folder is empty, or only root can look inside")
                                 : qsTr("Nothing left behind")
                         }
@@ -336,6 +338,16 @@ ApplicationWindow {
                                     elide: Text.ElideRight
                                 }
                             }
+                        }
+                        Label {
+                            objectName: "showFiles"
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignLeft
+                            visible: !!backend.detail.files
+                            text: qsTr("Show its %Ln files", "", backend.detail.files || 0)
+                            font.underline: true
+                            color: theme.accent
+                            TapHandler { onTapped: backend.enter() }
                         }
                         ColumnLayout {
                             Layout.fillWidth: true
@@ -449,8 +461,9 @@ ApplicationWindow {
                 model: [
                     { keys: "1  2  3", action: qsTr("Packages, leftover files, all files") },
                     { keys: "↑  ↓", action: qsTr("Move through the list") },
-                    { keys: "Space", action: qsTr("Open the folder") },
-                    { keys: "Backspace", action: qsTr("Back to the folder above") },
+                    { keys: "Space", action: qsTr("Open the folder, or list the package's files") },
+                    { keys: "Backspace", action: qsTr("Back") },
+                    { keys: "A", action: qsTr("All packages, or only possible leftovers") },
                     { keys: "/", action: qsTr("Search") },
                     { keys: "C", action: qsTr("Copy the command that removes the package") },
                     { keys: "O", action: qsTr("Show in the file manager") },

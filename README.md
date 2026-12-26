@@ -6,7 +6,8 @@
 [Omarchy](https://omarchy.org) or Arch Linux computer is there, and which ones were left behind.
 
 - **Packages** lists the ones nothing needs any more, the ones only optional features use, and the
-  ones added on purpose beyond Omarchy's own. Searching finds every other package, and what brought it in.
+  ones added on purpose beyond Omarchy's own. `A` lists every other package too, with what brought it
+  in, and opening one lists the files it installed.
 - **Leftover files** lists what nothing installed explains: settings of removed packages, folders of
   programs that aren't there, and system files no package owns.
 - **All files** goes through the whole disk, largest first, with the reason for each file and folder.
@@ -23,8 +24,9 @@ matched by its name can be wrong, so look inside before deleting one.
 | --- | --- |
 | `1` `2` `3` | Packages, leftover files, all files |
 | `↑` `↓` `PgUp` `PgDn` | Move through the list |
-| `Space` or `Enter` | Open the folder |
-| `Backspace` | Back to the folder above |
+| `Space` or `Enter` | Open the folder, or list the package's files |
+| `Backspace` | Back |
+| `A` | All packages, or only possible leftovers |
 | `/` | Search; `Esc` clears it |
 | `C` | Copy the command that removes the package |
 | `O` | Show in the file manager |

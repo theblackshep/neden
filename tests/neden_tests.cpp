@@ -312,6 +312,46 @@ private slots:
         QVERIFY(backend.error().contains(dir.path()));
     }
 
+    void listsAllPackagesAndTheirFiles() {
+        QTemporaryDir dir;
+        fakeSystem(dir.path());
+        Backend backend(dir.path());
+        backend.rescan();
+        QTRY_VERIFY(backend.ready());
+        QCOMPARE(backend.rows()->count(), 5);
+        QVERIFY(backend.heading().contains("5"));
+        backend.toggleAll();
+        QCOMPARE(backend.rows()->count(), 9);
+        backend.toggleAll();
+        QCOMPARE(backend.rows()->count(), 5);
+
+        backend.setQuery("app");
+        QCOMPARE(backend.rows()->count(), 1);
+        QVariantMap facts;
+        for (const QVariant &fact : backend.detail().value("facts").toList())
+            facts.insert(fact.toMap().value("name").toString(), fact.toMap().value("value"));
+        QCOMPARE(facts.value("Commands").toString(), QString("app"));
+        QStringList folders = facts.value("Main folders").toString().split('\n');
+        folders.sort();
+        QCOMPARE(folders, QStringList({"/etc", "/usr/bin", "/usr/lib"}));
+
+        // Its files, but not the ones it made while running.
+        backend.enter();
+        QCOMPARE(backend.package(), QString("app"));
+        QStringList files;
+        for (int i = 0; i < backend.rows()->count(); ++i)
+            files << backend.rows()->at(i)->title;
+        files.sort();
+        QCOMPARE(files, QStringList({"/etc/app.conf", "/usr/bin/app", "/usr/lib/on.service"}));
+        backend.rescan();
+        QTRY_VERIFY(!backend.scanning());
+        QCOMPARE(backend.package(), QString("app"));
+        // Going back returns to the search it was opened from.
+        backend.up();
+        QCOMPARE(backend.query(), QString("app"));
+        QCOMPARE(backend.detail().value("title").toString(), QString("app"));
+    }
+
     void browsesFolders() {
         QTemporaryDir dir;
         fakeSystem(dir.path());

@@ -16,6 +16,10 @@
     "one": "%Ln paket",
     "other": "%Ln paket"
   },
+  "%Ln packages found": {
+    "one": "%Ln paket bulundu",
+    "other": "%Ln paket bulundu"
+  },
   "%Ln packages keep files in this folder.": {
     "one": "Bu klasörde %Ln paketin dosyaları var.",
     "other": "Bu klasörde %Ln paketin dosyaları var."
@@ -24,13 +28,19 @@
   "A program put it here for a short while. The system cleans this folder up by itself.": "Bir program onu kısa süreliğine buraya koydu. Sistem bu klasörü kendiliğinden temizler.",
   "About %1": "%1 hakkında",
   "Added on purpose": "Bilerek kurulmuş",
+  "All %Ln packages. Press A for possible leftovers only.": {
+    "one": "%Ln paketin hepsi. Yalnızca geride kalmış olabilecekler için A.",
+    "other": "%Ln paketin hepsi. Yalnızca geride kalmış olabilecekler için A."
+  },
   "All files": "Bütün dosyalar",
+  "All packages, or only possible leftovers": "Bütün paketler ya da yalnızca geride kalmış olabilecekler",
   "An update brought new default settings, and pacman kept yours. Compare the two, then delete this one.": "Bir güncelleme yeni varsayılan ayarlar getirdi, pacman ise sizinkileri korudu. İkisini karşılaştırın, sonra bunu silin.",
   "App launcher": "Uygulama başlatıcı",
-  "Back to the folder above": "Üst klasöre dön",
+  "Back": "Geri dön",
   "Brought in by": "Buraya getiren",
   "Cache of %1": "Önbellek: %1",
   "Came with your account": "Hesabınızla geldi",
+  "Commands": "Komutlar",
   "Copied": "Kopyalandı",
   "Copy": "Kopyala",
   "Copy the command that removes the package": "Paketi kaldıran komutu kopyala",
@@ -38,6 +48,7 @@
   "Earlier states of the system, to go back to. They share their space with the current files, so they aren't counted.": "Sistemin geri dönülebilecek önceki halleri. Yerlerini şimdiki dosyalarla paylaştıkları için sayılmıyorlar.",
   "Every system has this folder. Open it to see what is inside.": "Bu klasör her sistemde vardır. İçindekileri görmek için açın.",
   "Fetched libraries": "İndirilmiş kitaplıklar",
+  "Files of %1": "%1 paketinin dosyaları",
   "Git history": "Git geçmişi",
   "Git keeps the project's whole history here. Deleting it loses every earlier version.": "Git projenin bütün geçmişini burada tutuyor. Silerseniz önceki bütün sürümler kaybolur.",
   "Holds": "İçindekiler",
@@ -60,6 +71,7 @@
   "Log": "Günlük",
   "Looking at every file…": "Bütün dosyalara bakılıyor…",
   "Made by %1": "Oluşturan: %1",
+  "Main folders": "Ana klasörler",
   "Move through the list": "Listede gezin",
   "Needed": "Gerekli",
   "Needed by": "İhtiyaç duyanlar",
@@ -77,7 +89,7 @@
   "Only optional": "Yalnızca isteğe bağlı",
   "Only packages that are leftovers themselves need it.": "Ona yalnızca kendileri de geride kalmış paketler ihtiyaç duyuyor.",
   "Only root can look inside": "İçine yalnızca root bakabilir",
-  "Open the folder": "Klasörü aç",
+  "Open the folder, or list the package's files": "Klasörü aç ya da paketin dosyalarını listele",
   "Optional for": "İsteğe bağlı kullananlar",
   "Other packages can't work without it.": "Başka paketler onsuz çalışamaz.",
   "Package downloads": "İndirilmiş paketler",
@@ -89,6 +101,10 @@
   "Pacman's records": "Pacman kayıtları",
   "Part of Omarchy": "Omarchy'nin parçası",
   "Points to": "İşaret ettiği yer",
+  "Possible leftovers: %1 of %Ln packages. Press A for all.": {
+    "one": "Geride kalmış olabilecekler: %1 / %Ln paket. Hepsi için A.",
+    "other": "Geride kalmış olabilecekler: %1 / %Ln paket. Hepsi için A."
+  },
   "Programs write down here what they did and what went wrong.": "Programlar ne yaptıklarını ve neyin ters gittiğini buraya yazıyor.",
   "Project %1": "Proje: %1",
   "Quit": "Çık",
@@ -100,11 +116,16 @@
   "Search": "Ara",
   "Search all files": "Bütün dosyalarda ara",
   "Search all packages": "Bütün paketlerde ara",
+  "Search its files": "Dosyalarında ara",
   "Search leftovers": "Geride kalanlarda ara",
   "Set up ahead by %1": "Önceden hazırlayan: %1",
   "Settings of %1": "Ayarlar: %1",
   "Shared folder": "Ortak klasör",
   "Show in the file manager": "Dosya yöneticisinde göster",
+  "Show its %Ln files": {
+    "one": "%Ln dosyasını göster",
+    "other": "%Ln dosyasını göster"
+  },
   "Show or hide the shortcuts": "Kısayolları göster ya da gizle",
   "Size": "Boyut",
   "Snapshots": "Anlık görüntüler",
@@ -115,6 +136,7 @@
   "The computer needs it to start.": "Bilgisayarın açılmak için ona ihtiyacı var.",
   "The package %1 installed it.": "Onu %1 paketi kurdu.",
   "This folder is empty, or only root can look inside": "Bu klasör boş ya da içine yalnızca root bakabilir",
+  "This package has no files that can be read": "Bu paketin okunabilen bir dosyası yok",
   "To remove it, run this in a terminal": "Kaldırmak için bunu bir terminalde çalıştırın",
   "Unexplained": "Açıklanamayan",
   "Version": "Sürüm",
