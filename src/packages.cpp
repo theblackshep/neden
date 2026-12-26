@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QQueue>
 #include <QRegularExpression>
 #include <QSet>
@@ -49,8 +50,13 @@ QString PackageDb::simplified(QString name) {
     return name;
 }
 
+QDateTime PackageDb::lastChange(const QString &root) {
+    return QFileInfo(root + "/var/lib/pacman/local").lastModified();
+}
+
 PackageDb PackageDb::load(const QString &root) {
     PackageDb db;
+    db.changed = lastChange(root);
     const QDir local(root + "/var/lib/pacman/local");
     for (const QString &folder : local.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
         const auto desc = sections(contents(local.filePath(folder + "/desc")));

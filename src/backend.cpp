@@ -7,6 +7,9 @@
 #include <QLocale>
 #include <QUrl>
 
+#include <sys/stat.h>
+#include <unistd.h>
+
 #include <algorithm>
 
 namespace {
@@ -20,6 +23,12 @@ QString bytes(qint64 size) {
 
 QString day(const QDateTime &when) {
     return QLocale().toString(when.date(), QLocale::LongFormat);
+}
+
+// The path itself, not what it links to.
+bool isThere(const QString &path) {
+    struct stat info;
+    return lstat(QFile::encodeName(path).constData(), &info) == 0;
 }
 
 // The folders that hold a package's files, those with the most in them first.
@@ -192,6 +201,46 @@ void Backend::showInFileManager() {
     QDesktopServices::openUrl(QUrl::fromLocalFile(row->folder ? path : QFileInfo(path).path()));
 }
 
+// Only a leftover in a home folder, and only one of the user's own.
+bool Backend::isRemovable(int node) const {
+    const QString path = m_scan->path(node);
+    struct stat info;
+    return m_mode == Leftovers && m_scan->nodes[node].reason.leftover() && path.startsWith("/home/")
+           && lstat(QFile::encodeName(m_scan->root + path).constData(), &info) == 0 && info.st_uid == geteuid()
+           && QFileInfo(QFileInfo(m_scan->root + path).path()).isWritable();
+}
+
+// For what takes root to remove. A file nobody can explain gets no command:
+// it may well be one the system needs.
+QString Backend::removeCommand(int node) const {
+    const Why why = m_scan->nodes[node].reason.why;
+    if (m_mode != Leftovers || isRemovable(node)
+        || (why != Why::PacSave && why != Why::Unfinished && why != Why::Removed))
+        return {};
+    QString path = m_scan->root + m_scan->path(node);
+    path.replace("'", "'\\''");
+    return QString(m_scan->nodes[node].folder ? "sudo rm -r '%1'" : "sudo rm '%1'").arg(path);
+}
+
+QString Backend::moveToTrash(const QString &path) {
+    const int node = nodeAt(path);
+    if (m_mode != Leftovers || node < 0 || !isRemovable(node))
+        return tr("%1 isn't a leftover that can be moved to the trash.").arg(path);
+    // A program installed since the scan may be using it again.
+    if (PackageDb::lastChange(m_scan->root) != m_scan->db.changed) {
+        rescan();
+        return tr("Packages have changed since the scan, so nothing was moved. Scanning again.");
+    }
+    if (!QFile::moveToTrash(m_scan->root + path))
+        return tr("%1 could not be moved to the trash.").arg(path);
+    // The next one takes its place; the scan then brings the sizes up to date.
+    const int row = m_current;
+    fill();
+    setCurrent(qMin(row, m_rows.count() - 1));
+    rescan();
+    return {};
+}
+
 void Backend::retranslate() {
     const Rows::Row *row = m_rows.at(m_current);
     fill(row ? row->id : -1);
@@ -218,7 +267,9 @@ void Backend::fill(int select) {
         QVector<int> shown;
         if (m_mode != Files) {
             for (int i : m_package >= 0 ? m_scan->installedBy(m_package) : m_scan->leftovers())
-                if (m_query.isEmpty() || m_scan->path(i).contains(m_query, Qt::CaseInsensitive))
+                // What went to the trash is gone before the next scan knows.
+                if ((m_package >= 0 || isThere(m_scan->root + m_scan->path(i)))
+                    && (m_query.isEmpty() || m_scan->path(i).contains(m_query, Qt::CaseInsensitive)))
                     shown << i;
         } else if (m_query.isEmpty()) {
             shown = m_scan->children(m_folder);
@@ -459,5 +510,7 @@ void Backend::describeNode(int index) {
                 {"leftover", node.reason.leftover()},
                 {"why", explanation(index)},
                 {"facts", facts},
-                {"command", QString()}};
+                {"size", node.denied ? QString("—") : bytes(node.size)},
+                {"removable", isRemovable(index)},
+                {"command", removeCommand(index)}};
 }

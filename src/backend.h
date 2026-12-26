@@ -60,6 +60,10 @@ public:
     Q_INVOKABLE void up();
     Q_INVOKABLE bool copyCommand();
     Q_INVOKABLE void showInFileManager();
+    // Moves a leftover of the user's own to the trash. Returns what went
+    // wrong, or nothing. It takes the path the user agreed to, since a scan
+    // that ends meanwhile may select something else.
+    Q_INVOKABLE QString moveToTrash(const QString &path);
     // Builds every text again, in the language picked now.
     Q_INVOKABLE void retranslate();
 
@@ -78,6 +82,8 @@ private:
     QString groupName(Group group) const;
     QString label(const Reason &reason) const;
     QString explanation(int node) const;
+    bool isRemovable(int node) const;
+    QString removeCommand(int node) const;
     int nodeAt(const QString &path) const;
 
     QString m_root;

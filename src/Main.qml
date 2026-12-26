@@ -20,7 +20,7 @@ ApplicationWindow {
 
     readonly property bool rightToLeft: Qt.application.layoutDirection === Qt.RightToLeft
     // Single keys belong to the search field while it has the keyboard.
-    readonly property bool browsing: !search.activeFocus && !help.visible
+    readonly property bool browsing: !search.activeFocus && !help.visible && !confirm.visible
     readonly property color quiet: Qt.alpha(theme.foreground, 0.65)
     readonly property color line: Qt.alpha(theme.foreground, 0.15)
     readonly property color warning: theme.colors.red || theme.accent
@@ -34,7 +34,7 @@ ApplicationWindow {
             copied.restart()
     }
 
-    Shortcut { sequence: "?"; enabled: !search.activeFocus; onActivated: help.opened ? help.close() : help.open() }
+    Shortcut { sequence: "?"; enabled: !search.activeFocus && !confirm.visible; onActivated: help.opened ? help.close() : help.open() }
     Shortcut { sequence: "Q"; enabled: win.browsing; onActivated: Qt.quit() }
     Shortcut { sequence: "1"; enabled: win.browsing; onActivated: backend.mode = 0 }
     Shortcut { sequence: "2"; enabled: win.browsing; onActivated: backend.mode = 1 }
@@ -49,6 +49,7 @@ ApplicationWindow {
     Shortcut { sequence: "Backspace"; enabled: win.browsing; onActivated: backend.up() }
     Shortcut { sequence: "Escape"; enabled: win.browsing; onActivated: backend.query = "" }
     Shortcut { sequence: "A"; enabled: win.browsing; onActivated: backend.toggleAll() }
+    Shortcut { sequence: "Delete"; enabled: win.browsing && backend.mode === 1; onActivated: win.askToTrash() }
     Shortcut { sequence: "C"; enabled: win.browsing; onActivated: win.copy() }
     Shortcut { sequence: "O"; enabled: win.browsing; onActivated: backend.showInFileManager() }
     Shortcut { sequence: "R"; enabled: win.browsing; onActivated: backend.rescan() }
@@ -58,6 +59,25 @@ ApplicationWindow {
         function onChanged() { backend.retranslate() }
     }
     Timer { id: copied; interval: 2000 }
+    // What just happened, in place of the totals for a while.
+    property string notice
+    property bool failed: false
+    Timer { id: noticed; interval: 8000; onTriggered: win.notice = "" }
+    function tell(text, wrong) {
+        notice = text
+        failed = wrong
+        noticed.restart()
+    }
+    function askToTrash() {
+        if (backend.current < 0)
+            return
+        if (backend.detail.removable)
+            confirm.ask(backend.detail)
+        else if (backend.detail.command)
+            tell(qsTr("Only root can remove it. Press C to copy the command."), false)
+        else
+            tell(qsTr("Nothing says what this is for, so Neden doesn't offer to remove it."), false)
+    }
 
     // Right-to-left languages mirror the window; the Translator sets the
     // application's layout direction.
@@ -349,6 +369,12 @@ ApplicationWindow {
                             color: theme.accent
                             TapHandler { onTapped: backend.enter() }
                         }
+                        AccentButton {
+                            objectName: "trashButton"
+                            visible: !!backend.detail.removable
+                            text: qsTr("Move to trash…")
+                            onClicked: win.askToTrash()
+                        }
                         ColumnLayout {
                             Layout.fillWidth: true
                             visible: !!backend.detail.command
@@ -376,27 +402,9 @@ ApplicationWindow {
                                     radius: Math.min(4, theme.radius)
                                 }
                             }
-                            Button {
-                                id: copyButton
+                            AccentButton {
                                 text: copied.running ? qsTr("Copied") : qsTr("Copy")
-                                highlighted: true
-                                focusPolicy: Qt.NoFocus
                                 onClicked: win.copy()
-                                // Material's own is drawn by its shadow effect,
-                                // which a computer without a GPU leaves out.
-                                background: Rectangle {
-                                    implicitWidth: 80
-                                    implicitHeight: 36
-                                    radius: theme.radius
-                                    color: copyButton.down ? Qt.darker(theme.accent, 1.2) : theme.accent
-                                }
-                                contentItem: Label {
-                                    text: copyButton.text
-                                    font: copyButton.font
-                                    color: theme.accentForeground
-                                    horizontalAlignment: Text.AlignHCenter
-                                    verticalAlignment: Text.AlignVCenter
-                                }
                             }
                         }
                     }
@@ -413,6 +421,7 @@ ApplicationWindow {
                 spacing: 16
                 Label {
                     objectName: "status"
+                    visible: win.notice === ""
                     text: backend.scanning ? qsTr("Scanning… %Ln files so far", "", backend.scanned) : backend.summary
                     font.pixelSize: 12
                     color: win.quiet
@@ -420,18 +429,115 @@ ApplicationWindow {
                 Label {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignLeft
-                    visible: backend.denied > 0 && !backend.scanning
+                    visible: backend.denied > 0 && !backend.scanning && win.notice === ""
                     text: qsTr("%Ln folders only root can read were skipped", "", backend.denied)
                     elide: Text.ElideRight
                     font.pixelSize: 12
                     color: win.quiet
                 }
-                Item { Layout.fillWidth: true; visible: backend.denied === 0 || backend.scanning }
+                Label {
+                    objectName: "notice"
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignLeft
+                    visible: win.notice !== ""
+                    text: win.notice
+                    textFormat: Text.PlainText
+                    elide: Text.ElideMiddle
+                    font.pixelSize: 12
+                    color: win.failed ? win.warning : theme.foreground
+                }
+                Item { Layout.fillWidth: true; visible: win.notice === "" && (backend.denied === 0 || backend.scanning) }
                 Label {
                     text: qsTr("%1 for shortcuts").arg("?")
                     font.pixelSize: 12
                     color: win.quiet
                     TapHandler { onTapped: help.open() }
+                }
+            }
+        }
+    }
+
+    // Asks first, with the whole path. Escape, or a click outside, leaves it.
+    Popup {
+        id: confirm
+        objectName: "confirm"
+        property var leftover: ({})
+        function ask(detail) {
+            leftover = detail
+            open()
+        }
+        function accept() {
+            const path = leftover.id
+            close()
+            const problem = backend.moveToTrash(path)
+            win.tell(problem !== "" ? problem : qsTr("Moved to the trash: %1").arg(path), problem !== "")
+        }
+        anchors.centerIn: Overlay.overlay
+        modal: true
+        focus: true
+        padding: 24
+        background: Rectangle {
+            color: theme.background
+            border.color: theme.colors.selection
+            radius: theme.radius
+        }
+
+        ColumnLayout {
+            spacing: 14
+            focus: true
+            LayoutMirroring.enabled: win.rightToLeft
+            LayoutMirroring.childrenInherit: true
+            Keys.onReturnPressed: confirm.accept()
+            Keys.onEnterPressed: confirm.accept()
+
+            Label {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 460
+                horizontalAlignment: Text.AlignLeft
+                text: qsTr("Move this to the trash?")
+                font.pixelSize: 20
+                wrapMode: Text.Wrap
+            }
+            Label {
+                objectName: "confirmPath"
+                Layout.fillWidth: true
+                Layout.preferredWidth: 460
+                horizontalAlignment: Text.AlignLeft
+                text: (confirm.leftover.id || "") + "  ·  " + (confirm.leftover.size || "")
+                textFormat: Text.PlainText
+                wrapMode: Text.WrapAnywhere
+                font.bold: true
+            }
+            Label {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 460
+                horizontalAlignment: Text.AlignLeft
+                text: confirm.leftover.why || ""
+                textFormat: Text.PlainText
+                wrapMode: Text.Wrap
+            }
+            Label {
+                Layout.fillWidth: true
+                Layout.preferredWidth: 460
+                horizontalAlignment: Text.AlignLeft
+                text: qsTr("You can put it back from the trash in the file manager.")
+                wrapMode: Text.Wrap
+                color: win.quiet
+            }
+            RowLayout {
+                Layout.alignment: Qt.AlignRight
+                spacing: 12
+                Button {
+                    text: qsTr("Cancel")
+                    flat: true
+                    focusPolicy: Qt.NoFocus
+                    Material.roundedScale: theme.radius
+                    onClicked: confirm.close()
+                }
+                AccentButton {
+                    objectName: "confirmButton"
+                    text: qsTr("Move to trash")
+                    onClicked: confirm.accept()
                 }
             }
         }
@@ -465,6 +571,7 @@ ApplicationWindow {
                     { keys: "Backspace", action: qsTr("Back") },
                     { keys: "A", action: qsTr("All packages, or only possible leftovers") },
                     { keys: "/", action: qsTr("Search") },
+                    { keys: "Delete", action: qsTr("Move the leftover to the trash") },
                     { keys: "C", action: qsTr("Copy the command that removes the package") },
                     { keys: "O", action: qsTr("Show in the file manager") },
                     { keys: "R", action: qsTr("Scan again") },

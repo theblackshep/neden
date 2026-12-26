@@ -210,8 +210,16 @@ void fakeSystem(const QString &root) {
 class NedenTests : public QObject {
     Q_OBJECT
 
+    QTemporaryDir m_data;
+    QStringList trashed() const { return QDir(m_data.filePath("Trash/files")).entryList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::System); }
+
 private slots:
-    void initTestCase() { QQuickStyle::setStyle("Material"); }
+    void initTestCase() {
+        QQuickStyle::setStyle("Material");
+        // The tests' trash, never the user's.
+        QVERIFY(m_data.isValid());
+        qputenv("XDG_DATA_HOME", m_data.path().toUtf8());
+    }
 
     void packagesFallIntoGroups() {
         QTemporaryDir dir;
@@ -357,6 +365,58 @@ private slots:
         backend.up();
         QCOMPARE(backend.query(), QString("app"));
         QCOMPARE(backend.detail().value("title").toString(), QString("app"));
+    }
+
+    void movesOnlyLeftoversToTheTrash() {
+        QTemporaryDir dir;
+        fakeSystem(dir.path());
+        // A leftover that is a link goes itself, and what it links to stays.
+        QVERIFY(QFile::link(dir.path() + "/home/me/Pictures", dir.path() + "/home/me/.config/linked"));
+        Backend backend(dir.path());
+        backend.rescan();
+        QTRY_VERIFY(backend.ready());
+        const QString gone = "/home/me/.config/gone";
+        // Not from the other lists.
+        backend.setMode(Backend::Files);
+        QVERIFY(!backend.moveToTrash(gone).isEmpty());
+        backend.setMode(Backend::Leftovers);
+        QCOMPARE(backend.rows()->count(), 6);
+        // Not what is in use, the user's own, inside a leftover's parent, or the system's.
+        for (const char *path : {"/home/me/.config/app", "/home/me/Pictures", "/home/me/.config", "/home/me", "/",
+                                 "/etc/mystery", "/etc/old.conf.pacsave", "/no/such/file"})
+            QVERIFY2(!backend.moveToTrash(path).isEmpty(), path);
+        QVERIFY(trashed().isEmpty());
+
+        QCOMPARE(backend.moveToTrash(gone), QString());
+        QVERIFY(!QFile::exists(dir.path() + gone));
+        QVERIFY(QFile::exists(m_data.filePath("Trash/files/gone/file")));
+        QCOMPARE(backend.rows()->count(), 5);
+        QTRY_VERIFY(!backend.scanning());
+        QCOMPARE(backend.rows()->count(), 5);
+
+        QCOMPARE(backend.moveToTrash("/home/me/.config/linked"), QString());
+        QVERIFY(trashed().contains("linked"));
+        QVERIFY(QFile::exists(dir.path() + "/home/me/Pictures/cat.png"));
+        QTRY_VERIFY(!backend.scanning());
+
+        // A package installed since the scan may use it again.
+        QTest::qWait(20);
+        package(dir.path(), "nobody", true, "");
+        QVERIFY(!backend.moveToTrash("/home/me/.config/nobody").isEmpty());
+        QVERIFY(QFile::exists(dir.path() + "/home/me/.config/nobody/file"));
+        QTRY_VERIFY(!backend.scanning());
+        QCOMPARE(backend.rows()->count(), 3);
+
+        // Root's leftovers come with a command, unexplained files with none.
+        QStringList commands;
+        for (int i = 0; i < backend.rows()->count(); ++i) {
+            backend.setCurrent(i);
+            QVERIFY(!backend.detail().value("removable").toBool());
+            commands << backend.detail().value("command").toString();
+        }
+        commands.sort();
+        QCOMPARE(commands, QStringList({"", "sudo rm '" + dir.path() + "/etc/old.conf.pacsave'",
+                                        "sudo rm -r '" + dir.path() + "/var/cache/pacman/pkg/download-abc'"}));
     }
 
     void browsesFolders() {
@@ -628,6 +688,25 @@ private slots:
         QTest::keyClick(window, '2');
         QCOMPARE(backend.mode(), int(Backend::Leftovers));
         QCOMPARE(backend.rows()->count(), 5);
+        // Delete asks first; Escape keeps the file, and Enter moves it.
+        for (int i = 0; i < backend.rows()->count(); ++i)
+            if (backend.rows()->at(i)->title == "/home/me/.config/gone")
+                backend.setCurrent(i);
+        const QString gone = system.path() + "/home/me/.config/gone";
+        auto *confirm = window->findChild<QObject *>("confirm");
+        QTest::keyClick(window, Qt::Key_Delete);
+        QTRY_VERIFY(confirm->property("opened").toBool());
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!confirm->property("visible").toBool());
+        QVERIFY(QFile::exists(gone));
+        QTest::keyClick(window, Qt::Key_Delete);
+        QTRY_VERIFY(confirm->property("opened").toBool());
+        QTest::keyClick(window, Qt::Key_Return);
+        QTRY_VERIFY(!confirm->property("visible").toBool());
+        QVERIFY(!QFile::exists(gone));
+        QCOMPARE(backend.rows()->count(), 4);
+        QTRY_VERIFY(!backend.scanning());
+
         auto *tab = item(window->contentItem(), "tab2");
         QVERIFY(tab);
         QTest::mouseClick(window, Qt::LeftButton, {}, tab->mapToScene({tab->width() / 2, tab->height() / 2}).toPoint());

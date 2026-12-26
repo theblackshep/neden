@@ -51,6 +51,10 @@ struct PackageDb {
     // Where the database should have been, when there is none.
     QString missing;
 
+    // When a package was last installed or removed, as of reading them.
+    QDateTime changed;
+    static QDateTime lastChange(const QString &root);
+
     static PackageDb load(const QString &root);
     static QString simplified(QString name);
 

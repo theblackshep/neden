@@ -12,8 +12,9 @@
   programs that aren't there, downloads pacman never finished, and system files no package owns.
 - **All files** goes through the whole disk, largest first, with the reason for each file and folder.
 
-Neden only reads. It never deletes or changes anything, and needs no password: for a package that can
-go, it shows the `pacman` command to run yourself. Folders only root can read are counted, not explained.
+Neden needs no password and never deletes anything for good. `Delete` moves a leftover in your home
+folder to the trash, after asking. For a package, or a leftover only root can remove, it shows the
+command to run yourself, and it offers nothing for a system file it can't explain. Folders only root can read are counted, not explained.
 
 The reasons come from pacman's database and log, from where a file is, and from its name. A folder
 matched by its name can be wrong, so look inside before deleting one.
@@ -28,7 +29,8 @@ matched by its name can be wrong, so look inside before deleting one.
 | `Backspace` | Back |
 | `A` | All packages, or only possible leftovers |
 | `/` | Search; `Esc` clears it |
-| `C` | Copy the command that removes the package |
+| `Delete` | Move the leftover to the trash |
+| `C` | Copy the command that removes the package or leftover |
 | `O` | Show in the file manager |
 | `R` | Scan again |
 | `?` | Show every shortcut |
