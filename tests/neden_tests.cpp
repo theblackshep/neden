@@ -688,6 +688,20 @@ private slots:
         QTest::keyClick(window, '2');
         QCOMPARE(backend.mode(), int(Backend::Leftovers));
         QCOMPARE(backend.rows()->count(), 5);
+        // The button finds what came since the last scan.
+        put(system.path() + "/home/me/.config/newcomer/file");
+        auto *rescan = item(window->contentItem(), "rescan");
+        QVERIFY(rescan);
+        QTRY_VERIFY(rescan->isEnabled());
+        QTest::mouseClick(window, Qt::LeftButton, {}, rescan->mapToScene({rescan->width() / 2, rescan->height() / 2}).toPoint());
+        QTRY_COMPARE(backend.rows()->count(), 6);
+        QVERIFY(QFile::remove(system.path() + "/home/me/.config/newcomer/file"));
+        QVERIFY(QDir().rmdir(system.path() + "/home/me/.config/newcomer"));
+        QTRY_VERIFY(!backend.scanning());
+        backend.rescan();
+        QTRY_COMPARE(backend.rows()->count(), 5);
+        QTRY_VERIFY(!backend.scanning());
+
         // Delete asks first; Escape keeps the file, and Enter moves it.
         for (int i = 0; i < backend.rows()->count(); ++i)
             if (backend.rows()->at(i)->title == "/home/me/.config/gone")

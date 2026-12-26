@@ -128,7 +128,9 @@ ApplicationWindow {
                 TextField {
                     id: search
                     objectName: "search"
-                    Layout.preferredWidth: 260
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 120
+                    Layout.maximumWidth: 260
                     Layout.preferredHeight: 38
                     topPadding: 0
                     bottomPadding: 0
@@ -166,6 +168,33 @@ ApplicationWindow {
                         id: searching
                         interval: 150
                         onTriggered: { stop(); backend.query = search.text }
+                    }
+                }
+                Button {
+                    id: rescanButton
+                    objectName: "rescan"
+                    Layout.leftMargin: -12
+                    Layout.preferredHeight: 38
+                    // Material insets a button's background; this one lines up
+                    // with the search field.
+                    topInset: 0
+                    bottomInset: 0
+                    text: qsTr("Scan again")
+                    enabled: !backend.scanning
+                    focusPolicy: Qt.NoFocus
+                    onClicked: backend.rescan()
+                    background: Rectangle {
+                        color: Qt.alpha(theme.foreground, rescanButton.down ? 0.16 : rescanButton.hovered ? 0.1 : 0.06)
+                        radius: Math.min(4, theme.radius)
+                        border.color: win.line
+                    }
+                    contentItem: Label {
+                        text: rescanButton.text
+                        font.pixelSize: 14
+                        color: theme.foreground
+                        opacity: rescanButton.enabled ? 1 : 0.5
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
                     }
                 }
             }

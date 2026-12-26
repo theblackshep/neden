@@ -32,7 +32,7 @@ matched by its name can be wrong, so look inside before deleting one.
 | `Delete` | Move the leftover to the trash |
 | `C` | Copy the command that removes the package or leftover |
 | `O` | Show in the file manager |
-| `R` | Scan again |
+| `R` | Scan again, as the button beside the search does |
 | `?` | Show every shortcut |
 | `Q` | Quit |
 
