@@ -43,3 +43,4 @@ install(FILES share/neden.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor
 install(FILES share/omarchy/neden.svg.tpl DESTINATION ${CMAKE_INSTALL_DATADIR}/neden)
 install(PROGRAMS share/omarchy/neden-icon DESTINATION ${CMAKE_INSTALL_DATADIR}/neden)
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/neden)
+install(SCRIPT share/omarchy/setup.cmake)

@@ -54,12 +54,18 @@ cmake --install build --prefix ~/.local
 
 ### An icon in the theme's colors
 
-With Omarchy's Papercraft icons, Neden's icon can follow the themes that come with Omarchy. Under any
-other theme it keeps its own yellow one. After installing, run once:
+With Omarchy's Papercraft icons, Neden's icon follows the themes that come with Omarchy. Under any
+other theme it keeps its own yellow one. The install above sets this up by adding two files:
+
+- `~/.config/omarchy/hooks/theme-set.d/neden-icon`
+- `~/.config/omarchy/icons/papercraft/neden.svg.tpl`
+
+### Removing it
 
 ```bash
-omarchy hook install theme-set ~/.local/share/neden/neden-icon
-~/.config/omarchy/hooks/theme-set.d/neden-icon "$(cat ~/.local/state/omarchy/current/theme.name)"
+xargs rm < build/install_manifest.txt
+rm -f ~/.config/omarchy/hooks/theme-set.d/neden-icon ~/.config/omarchy/icons/papercraft/neden.svg.tpl
+omarchy-theme-set-icons
 ```
 
 ## License
