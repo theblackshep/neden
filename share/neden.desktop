@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Neden
+Comment=Find leftover packages and why each file is there
+Comment[da]=Find efterladte pakker, og hvorfor hver fil er der
+Comment[tr]=Geride kalan paketleri ve her dosyanın neden orada olduğunu bul
+Exec=neden
+Icon=neden
+Terminal=false
+Categories=System;
+Keywords=packages;orphans;leftovers;disk;files;paket;dosya;artık;
+StartupWMClass=neden
